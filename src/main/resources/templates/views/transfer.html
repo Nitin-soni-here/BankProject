@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<head>
+  <meta charset="UTF-8">
+  <title>BankApp - Transfer Funds</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #e0f7fa, #e1f5fe);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .navbar {
+      background-color: #0b6efd;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .logo { font-size: 1.5em; font-weight: bold; }
+
+    .btn.logout {
+      background: #62b7fc;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .btn.logout:hover { background: #0b6efd; }
+
+    .main-content {
+      flex: 1;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    .page-header {
+      background: white;
+      padding: 25px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    .page-header h2 {
+      color: #0b6efd;
+      font-size: 1.8em;
+      margin-bottom: 5px;
+    }
+
+    .page-header p {
+      color: #555;
+      font-size: 0.95em;
+    }
+
+    .transfer-section {
+      background: #ffffff;
+      padding: 30px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .transfer-section h3 {
+      color: #62b7fc;
+      margin-bottom: 15px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    label {
+      font-weight: 500;
+      color: #333;
+    }
+
+    input {
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+      width: 100%;
+    }
+
+    button {
+      background: #0b6efd;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0b60da;
+      transform: scale(1.03);
+    }
+
+    .message {
+      font-weight: 500;
+      margin-top: 10px;
+    }
+
+    .action-section {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 20px;
+    }
+
+    .action-buttons button {
+      background: #62b7fc;
+      border: none;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .action-buttons button:hover {
+      background: #0b6efd;
+      transform: scale(1.05);
+    }
+
+    .footer {
+      background-color: #0b6efd;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+
+<body>
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">BankApp</div>
+  <button class="btn logout" onclick="logout()">Logout</button>
+</nav>
+
+<!-- Main -->
+<main class="main-content">
+
+  <!-- Header -->
+  <section class="page-header">
+    <h2>💸 Transfer Funds</h2>
+    <p>Move money securely between accounts.</p>
+  </section>
+
+  <!-- Transfer Form -->
+  <section class="transfer-section">
+    <h3>Enter Transfer Details</h3>
+
+    <form th:action="@{/api/transactions/transfer}" method="post" th:object="${transferRequest}">
+<!--      <div class="form-group">-->
+<!--        <label for="from">From Account ID</label>-->
+<!--        <input type="number" id="from" th:field="*{fromAccountId}" placeholder="Enter source account ID" required>-->
+<!--      </div>-->
+
+      <div class="form-group">
+        <label for="to">To Account ID</label>
+        <input type="number" id="to" th:field="*{toAccountId}" placeholder="Enter destination account ID" required>
+      </div>
+
+      <div class="form-group">
+        <label for="amount">Amount (₹)</label>
+        <input type="number" id="amount" th:field="*{amount}" placeholder="Enter transfer amount" required>
+      </div>
+
+      <div class="form-group">
+        <label for="remarks">Remarks</label>
+        <input type="text" id="remarks" th:field="*{remarks}" placeholder="Optional remarks">
+      </div>
+
+      <button type="submit">Submit Transfer</button>
+    </form>
+
+    <p th:if="${message}" th:text="${message}" class="message" style="color:green;"></p>
+    <p th:if="${error}" th:text="${error}" class="message" style="color:red;"></p>
+  </section>
+
+  <!-- Actions -->
+  <section class="action-section">
+    <h3>Quick Actions</h3>
+    <div class="action-buttons">
+      <button th:onclick="'window.location.href=\'' + @{/api/users/dashboard} + '\''">🏦 Back to Dashboard</button>
+      <button th:onclick="'window.location.href=\'' + @{/api/users/transactions} + '\''">📜 View Transactions</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2025 BankApp. All Rights Reserved.</p>
+</footer>
+
+<script>
+  function logout() {
+    localStorage.removeItem("bp_jwt");
+    window.location.href = "/api/users/login";
+  }
+</script>
+<script th:inline="javascript">
+  /*<![CDATA[*/
+  let successMsg = [[${message}]];
+  let errorMsg = [[${error}]];
+
+  if (successMsg) {
+      Swal.fire({
+          icon: 'success',
+          title: 'Transfer Successful!',
+          text: successMsg,
+          showConfirmButton: false,
+          timer: 2000,
+          timerProgressBar: true,
+          background: '#e9f8ee',
+          color: '#0b6efd',
+          didOpen: (popup) => {
+              popup.style.borderRadius = '15px';
+          }
+      });
+  } else if (errorMsg) {
+      Swal.fire({
+          icon: 'error',
+          title: 'Transfer Failed!',
+          text: errorMsg,
+          showConfirmButton: true,
+          confirmButtonColor: '#d33'
+      });
+  }
+  /*]]>*/
+</script>
+
+</body>
+</html>

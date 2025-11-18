@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>BankApp - Transaction History</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Segoe UI", sans-serif; }
+
+    body {
+      background: linear-gradient(135deg, #e0f7fa, #e1f5fe);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .action-section {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 20px;
+    }
+
+    .action-buttons button {
+      background: #62b7fc;
+      border: none;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 1em;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .action-buttons button:hover {
+      background: #0b6efd;
+      transform: scale(1.05);
+    }
+
+    .navbar {
+      background-color: #0b6efd;
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    }
+
+    .logo { font-size: 1.5em; font-weight: bold; }
+    .btn.logout {
+      background: #62b7fc;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .btn.logout:hover { background: #0b6efd; }
+
+    .main-content {
+      flex: 1;
+      padding: 30px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .page-header {
+      background: white;
+      padding: 25px 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .page-header h2 { color: #0b6efd; font-size: 1.8em; margin-bottom: 5px; }
+    .page-header p { color: #555; font-size: 0.95em; }
+
+    .transaction-section {
+      display: flex;
+      flex-direction: column;
+      background: white;
+      padding: 25px 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .search-box {
+      margin-bottom: 20px;
+    }
+    .search-box input {
+      padding: 10px 15px;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+
+    .transaction-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .transaction {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-radius: 8px;
+      background-color: #f7f9fc;
+      box-shadow: 0px 1px 3px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .transaction:hover { transform: scale(1.02); }
+
+    .transaction-left { display: flex; flex-direction: column; }
+    .transaction-left span { margin-bottom: 4px; color: #333; }
+
+    .transaction-right { font-weight: bold; color: red; font-size: 1.1em; }
+
+    .footer {
+      background-color: #0b6efd;
+      color: white;
+      text-align: center;
+      padding: 10px;
+      font-size: 0.9em;
+    }
+  </style>
+</head>
+
+<body>
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="logo">BankApp</div>
+  <button class="btn logout" onclick="logout()">Logout</button>
+</nav>
+
+<!-- Main Content -->
+<main class="main-content">
+
+  <!-- Header -->
+  <section class="page-header">
+    <h2>📜 Transaction History</h2>
+    <p>View all your past transactions with details and amount transferred.</p>
+  </section>
+
+  <!-- Transactions Section -->
+  <section class="transaction-section">
+    <!-- Search -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Search by recipient name...">
+    </div>
+
+    <!-- Transaction List -->
+    <div class="transaction-list" id="transactionList" th:if="${transactions != null}">
+      <div class="transaction" th:each="txn : ${transactions}">
+        <div class="transaction-left">
+          <span><strong>To:</strong> <span th:text="${txn.toAccount.owner.name}">Recipient Name</span></span>
+          <span><strong>Time:</strong> <span th:text="${#dates.format(txn.Timestamp, 'yyyy-MM-dd hh:mm a')}">Date Time</span></span>
+          <span><strong>Transaction ID:</strong> <span th:text="${txn.txnId}">TXN123</span></span>
+        </div>
+        <div class="transaction-right">
+          -₹<span th:text="${txn.amount}">0</span>
+        </div>
+      </div>
+
+      <div th:if="${transactions.size() == 0}">
+        <p>No transactions found.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="action-section">
+    <h3>Quick Actions</h3>
+    <div class="action-buttons">
+      <button th:onclick="'window.location.href=\'' + @{/api/users/dashboard} + '\''">🏦 Back to Dashboard</button>
+    </div>
+  </section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <p>© 2025 BankApp. All Rights Reserved.</p>
+</footer>
+
+<script>
+  function logout() {
+    localStorage.removeItem("bp_jwt");
+    window.location.href = "/api/users/login";
+  }
+
+  // Search Filter
+  const searchInput = document.getElementById('searchInput');
+  const transactionList = document.getElementById('transactionList');
+
+  searchInput.addEventListener('keyup', function() {
+    const filter = searchInput.value.toLowerCase();
+    const transactions = Array.from(transactionList.getElementsByClassName('transaction'));
+    transactions.forEach(transaction => {
+      const toName = transaction.querySelector('.transaction-left span:first-child span').textContent.toLowerCase();
+      if (toName.includes(filter)) {
+        transaction.style.display = 'flex';
+      } else {
+        transaction.style.display = 'none';
+      }
+    });
+  });
+</script>
+</body>
+</html>

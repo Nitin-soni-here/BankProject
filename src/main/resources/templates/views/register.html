@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenBank - Create Account</title>
+
+    <style>
+        :root{ --primary:#0b6efd; --accent:#0b9ef0; --muted:#6b7280; --card:#ffffff; }
+        *{box-sizing:border-box;font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial}
+        body{margin:0;background:linear-gradient(180deg,#f3f6fb 0%, #ffffff 60%);color:#111827}
+        .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px}
+        .panel{width:100%;max-width:920px;background:var(--card);border-radius:14px;box-shadow:0 10px 30px rgba(15,23,42,0.08);display:grid;grid-template-columns:420px 1fr;overflow:hidden}
+        .brand{background:linear-gradient(135deg,var(--primary),var(--accent));color:white;padding:36px;display:flex;flex-direction:column;gap:18px}
+        .brand .logo{display:flex;gap:12px;align-items:center}
+        .logo img{width:48px;height:48px;border-radius:10px;background:rgba(255,255,255,0.08);padding:6px}
+        .brand h1{margin:0;font-size:20px;letter-spacing:0.2px}
+        .brand p{margin:0;opacity:0.95}
+        .brand .hero{margin-top:8px;font-weight:600}
+        .content{padding:36px}
+        .content h2{margin:0 0 8px 0}
+        .content p.lead{margin:0 0 20px 0;color:var(--muted)}
+        form{display:flex;flex-direction:column;gap:12px}
+        .row{display:flex;gap:12px}
+        .col{flex:1}
+        label{font-size:13px;color:var(--muted);margin-bottom:6px;display:block}
+        input[type=text], input[type=email], input[type=password], select{
+            width:100%;padding:12px 14px;border-radius:8px;border:1px solid #e6e9ee;background:#fbfdff;font-size:14px}
+        .actions{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+        button.primary{background:var(--primary);color:white;border:none;padding:12px 18px;border-radius:10px;font-weight:600;cursor:pointer}
+        .muted{color:var(--muted);font-size:13px}
+        .footer-note{margin-top:18px;font-size:13px;color:var(--muted)}
+        .card-preview{border-left:1px solid #f1f5f9;padding:36px;display:flex;flex-direction:column;gap:16px}
+        .account-card{background:linear-gradient(90deg,#ffffff, #f8fbff);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(9,30,66,0.05)}
+        .account-card .top{display:flex;justify-content:space-between;align-items:center}
+        .account-card .balance{font-size:12px;color:var(--muted)}
+        .account-card .number{font-weight:700;font-size:18px;letter-spacing:2px;margin-top:10px}
+        @media (max-width:880px){.panel{grid-template-columns:1fr}.brand{display:none}}
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="panel">
+        <div class="brand">
+            <div class="logo">
+                <img src="/images/bank-logo.png" alt="logo" />
+                <div>
+                    <div style="font-size:12px;opacity:0.95">OpenBank</div>
+                    <div style="font-size:11px;opacity:0.85">Personal & Business Banking</div>
+                </div>
+            </div>
+
+            <h1>Welcome to OpenBank</h1>
+            <p class="hero">Secure, trusted, and easy account creation — get access to your finances in minutes.</p>
+
+            <div style="margin-top:auto;font-size:13px;opacity:0.95">Already a customer? <a th:href='@{/api/users/login}' style="color:rgba(255,255,255,0.95);text-decoration:underline">Sign in</a></div>
+        </div>
+
+        <div class="card-preview">
+            <div class="content">
+                <h2>Create your account</h2>
+                <p class="lead">Register for an OpenBank account — please provide accurate details.</p>
+
+                <form th:action='@{/api/users/register}' th:object='${user}' method="post" novalidate>
+
+                    <div class="row">
+                        <div class="col">
+                            <label for="fullName">Full name</label>
+                            <input type="text" id="fullName" th:field="*{name}" placeholder="John Doe" required />
+                        </div>
+                        <div class="col">
+                            <label for="accountType">Account type</label>
+                            <select id="accountType" th:field="*{accountType}">
+                                <option th:value="PERSONAL">Personal</option>
+                                <option th:value="BUSINESS">Business</option>
+                                <option th:value="SAVINGS">Savings</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="email">Email</label>
+                        <input type="email" id="email" th:field="*{email}" placeholder="john@example.com" required />
+                    </div>
+
+                    <div class="row">
+                        <div class="col">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" th:field="*{passwordHash}" placeholder="Choose a strong password" minlength="8" required />
+                        </div>
+<!--                        <div class="col">-->
+<!--                            <label for="status">Status</label>-->
+<!--                            <select id="status" th:field="*{status}">-->
+<!--                                <option th:value="PENDING">Pending</option>-->
+<!--                                <option th:value="ACTIVE">Active</option>-->
+<!--                                <option th:value="SUSPENDED">Suspended</option>-->
+<!--                            </select>-->
+<!--                        </div>-->
+                    </div>
+
+                    <div>
+                        <label for="mobile">Mobile (optional)</label>
+                        <input type="text" id="mobile" th:field="*{mobileNumber}" placeholder="+91 98765 43210" />
+                    </div>
+
+<!--                    <div class="footer-note">Have an invite code? <a th:href='@{/inviteCode}'>Enter it here</a>.</div>-->
+                    <div class="footer-note">
+                        Have an invite code? <a href="javascript:void(0)" id="inviteLink">Enter it here</a>.
+                    </div>
+
+
+                    <div id="inviteBox" class="invite-box">
+                        <label for="invite" style="font-size:13px;color:#6b7280;">Invite Code</label>
+                        <input type="text" id="invite" name="inviteCode" placeholder="Enter your invite code"
+                               style="width:100%;padding:12px 14px;border-radius:8px;border:1px solid #e6e9ee;background:#fbfdff;font-size:14px;">
+                    </div>
+
+                    <button type="submit" class="primary">Register</button>
+                </form>
+            </div>
+
+            <div style="flex:1;display:flex;flex-direction:column;gap:12px;align-items:flex-end">
+                <div class="account-card" style="width:100%;max-width:360px">
+                    <div class="top">
+                        <div>
+                            <div class="balance">Virtual account preview</div>
+                            <div class="number" th:text='${sampleAccountNumber}'>**** **** **** 1234</div>
+                        </div>
+                        <div style="text-align:right">
+                            <div style="font-weight:700">OpenBank</div>
+                            <div style="font-size:12px;color:var(--muted)">Powered by Thymeleaf</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;color:var(--muted);font-size:13px">New customers get 3 months of free premium support.</div>
+                </div>
+
+                <div style="width:100%;max-width:360px;font-size:13px;color:var(--muted);text-align:right">Already registered? <a th:href='@{/api/users/login}'>Login</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+
+    .invite-box {
+        display: none;
+        opacity: 0;
+        max-height: 0;
+        overflow: hidden;
+        transition: all 0.3s ease-in-out;
+        margin-top: 10px;
+    }
+    .invite-box.show {
+        display: block;
+        opacity: 1;
+        max-height: 100px;
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const link = document.getElementById("inviteLink");
+        const box = document.getElementById("inviteBox");
+
+        link.addEventListener("click", () => {
+            if (box.classList.contains("show")) {
+                box.classList.remove("show");
+                link.textContent = "Enter it here";
+            } else {
+                box.classList.add("show");
+                link.textContent = "Hide invite code";
+            }
+        });
+    });
+</script>
+</body>
+</html>

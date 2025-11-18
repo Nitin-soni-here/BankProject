@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <title>Redirecting...</title>
+</head>
+<body>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    localStorage.setItem("bp_jwt", /*[[${token}]]*/ '');
+    window.location.href = "/api/users/dashboard";
+    /*]]>*/
+</script>
+</body>
+</html>

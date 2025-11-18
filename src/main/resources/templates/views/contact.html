@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<!--<html lang="en" xmlns="http://www.w3.org/1999/html">-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Bank Beneficiary</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+    /* Full Page Background */
+    body {
+    background: linear-gradient(135deg, #e0f7fa, #e1f5fe);
+    font-family: "Segoe UI", sans-serif;
+    padding: 40px;
+    }
+
+.contact-card {
+    background: #ffffff;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.toggle-icon {
+    font-size: 18px;
+    transition: transform 0.3s;
+}
+
+.card-details {
+    display: none;
+    margin-top: 10px;
+    line-height: 1.6;
+    padding-left: 5px;
+    border-left: 3px solid #0088ff;
+}
+
+    /* Main Contact Form Card */
+    .container {
+    width: 100%;
+    margin: 0 auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border-left: 5px solid #0b6efd;
+    }
+
+    /* Title */
+    h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #0b6efd;
+    font-size: 1.8em;
+    }
+
+    /* Labels */
+    label {
+    font-weight: 600;
+    margin: 10px 0 5px;
+    display: block;
+    color: #0b3d6e;
+    font-size: 15px;
+    }
+
+    /* Inputs */
+    input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #c3d4f3;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-size: 15px;
+    transition: 0.3s ease;
+    }
+
+    input:focus {
+    border-color: #0b6efd;
+    box-shadow: 0 0 6px rgba(11,110,253,0.3);
+    }
+
+    /* Add Button */
+    button {
+    width: 100%;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #0b6efd, #62b7fc);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 17px;
+    cursor: pointer;
+    font-weight: 600;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: 0.3s;
+    }
+
+    button:hover {
+    transform: scale(1.03);
+    background: linear-gradient(135deg, #0b6efd, #3ba9ff);
+    }
+
+    /* Contact List Card */
+    .list {
+    margin-top: 35px;
+    background: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    border-left: 5px solid #62b7fc;
+    }
+
+    /* Individual Contact Item */
+    .contact-item {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 15px;
+    }
+
+    .contact-item:last-child {
+    border-bottom: none;
+    }
+
+    /* Delete button */
+    .delete-btn {
+    float: right;
+    background: #d63031;
+    padding: 6px 12px;
+    color: white;
+    font-size: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.2s;
+    }
+
+    .delete-btn:hover {
+    background: #b02324;
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Add Bank Beneficiary</h2>
+
+    <!-- FORM START -->
+    <form th:action="@{/api/beneficiaries/addBeneficiary}" th:object="${beneficiary}" method="post">
+
+        <label>Account Number</label>
+        <input th:field="*{accountNumber}" type="text" placeholder="Enter Account Number">
+
+        <label>Confirm Account Number</label>
+        <input th:field="*{confirmAccount}" type="text" placeholder="Re-enter Account Number">
+
+        <label>Account Holder Name</label>
+        <input th:field="*{holderName}" type="text" placeholder="Enter Name">
+
+        <label>Bank Name</label>
+        <input th:field="*{bankName}" type="text" placeholder="Enter Bank Name">
+
+        <label>Nickname</label>
+        <input th:field="*{nickname}" type="text" placeholder="Optional Nickname">
+
+        <label>Mobile Number</label>
+        <input th:field="*{mobile}" type="text" placeholder="Enter Mobile No.">
+
+        <button type="submit">Add Beneficiary</button>
+    </form>
+</div>
+<div class="list" id="contactList">
+    <h3>Saved Contacts</h3>
+<!--    <table>-->
+<!--        <tr>-->
+<!--            <td>-->
+                <div th:each="contact : ${contacts}" class="contact-item">
+                    <div class="card-header">
+                        <div>
+                    <strong th:text="${contact.holderName}">Name</strong>
+                    (<span th:text="${contact.nickname}">Nickname</span>)
+                        </div>
+                        <span class="toggle-icon">▼</span>
+                    </div>
+<!--                    <button id="details-btn" style="display:block;">More Details</button>-->
+<!--                    <div id="detailsdiv" style="display:none;">-->
+                    <div class="card-details">
+                    <span th:text="${contact.bankName}">Bank Name</span> <br>
+                    A/C: <span th:text="${contact.accountNumber}">Account Number</span> <br>
+                    Mobile: <span th:text="${contact.mobile}">Mobile Number</span>
+                    </div>
+                </div>
+<!--            </td>-->
+<!--        </tr>-->
+<!--    </table>-->
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".contact-item").forEach(function (card) {
+
+            let header = card.querySelector(".card-header");
+            let details = card.querySelector(".card-details");
+            let icon = card.querySelector(".toggle-icon");
+
+            header.onclick = function () {
+                if (details.style.display === "block") {
+                    details.style.display = "none";
+                    icon.style.transform = "rotate(0deg)";
+                } else {
+                    details.style.display = "block";
+                    icon.style.transform = "rotate(180deg)";
+                }
+            };
+        });
+    });
+</script>
+
+<!--<script>-->
+<!--    document.addEventListener("DOMContentLoaded", function () {-->
+<!--    document.querySelectorAll("#details-btn").forEach(function (btn) {-->
+<!--            btn.onclick = function () {-->
+<!--                let details = this.nextElementSibling;-->
+<!--                details.style.display = (details.style.display === "none" || details.style.display === "")-->
+<!--                    ? "block"-->
+<!--                    : "none";-->
+<!--            };-->
+<!--        });-->
+<!--});-->
+
+
+<!--    var element = document.getElementByTagName("button");-->
+<!--    document.getElementById("details").onclick = function() {-->
+<!--    if(document.getElementById("detailsdiv").style.display === "block"){-->
+<!--        document.getElementById("detailsdiv").style.display = "none";}-->
+<!--    else{-->
+<!--        document.getElementById("detailsdiv").style.display = "block";-->
+<!--    }-->
+<!--    };-->
+<!--</script>-->
+<!--<script th:inline="javascript">-->
+<!--    // Thymeleaf se contact object sahi tarike se JS me convert-->
+<!--    var contactList = [[${contacts}]];-->
+<!--    console.log(contactList);-->
+<!--</script>-->
+
+<!--<script>-->
+<!--    function addContact() {-->
+<!--    console.log("contactList ok");-->
+
+<!--        // INPUT VALUES (Corrected)-->
+<!--        let acc = document.getElementById("acc").innerText=contactList.accountNumber;-->
+<!--        let confirmAcc = document.getElementById("confirmAcc").innerText=contactList.confirmAccount;-->
+<!--        let name = document.getElementById("name").innerText=contactList.holderName;-->
+<!--        let bank = document.getElementById("bank").innerText=contactList.bankName;-->
+<!--        let nick = document.getElementById("nick").innerText=contactList.nickname;-->
+<!--        let mobile = document.getElementById("mobile").innerText=contactList.mobile;-->
+
+<!--        // Validation-->
+<!--        if (acc !== confirmAcc) {-->
+<!--            alert("Account numbers do not match!");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        if (!acc || !name || !bank) {-->
+<!--            alert("Please fill all required fields!");-->
+<!--            return;-->
+<!--        }-->
+
+<!--        // Add to list-->
+<!--        let contactListDiv = document.getElementById("contactList");-->
+
+<!--        let div = document.createElement("div");-->
+<!--        div.className = "contact-item";-->
+
+<!--        div.innerHTML = `-->
+<!--            <strong>${name}</strong> (${nick}) <br>-->
+<!--            ${bank} <br>-->
+<!--            A/C: ${acc} <br>-->
+<!--            Mobile: ${mobile}-->
+<!--            <span class="delete-btn" onclick="this.parentElement.remove()">Delete</span>-->
+<!--        `;-->
+
+<!--        contactListDiv.appendChild(div);-->
+<!--    }-->
+
+<!--    window.onload = addContact;-->
+
+<!--</script>-->
+
+
+</body>
+</html>
